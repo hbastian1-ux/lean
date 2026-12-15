@@ -213,20 +213,24 @@ function start(cont){
  PZ=new Set(cont&&saved?saved.pz||[]:[]);caveDone=!!(cont&&saved&&saved.cave);cs=null;P.hide=false;
  if(cont&&saved){
   newWorld(saved.seed);const maxId=Math.max(-1,...(saved.found||[]));
-  extendTo((saved.cp?saved.cp.x:0)+3000);while(marks.length<=maxId)genFeature();
+  extendTo(Math.max(saved.cp?saved.cp.x:0,saved.pos?saved.pos.x:0)+3000);while(marks.length<=maxId)genFeature();
   for(const id of saved.found||[])if(marks[id])marks[id].found=true;
   checkpoint=saved.cp||{x:40,y:0};tod=saved.tod??.3;farthest=saved.far||0;shown=saved.shown||{};hintCount=saved.hints||{leap:0,glide:0};FE=new Set(saved.fe||[]);day=saved.day||1;firstNight=!!saved.fn;for(const f of feathers)f.got=FE.has(f.id);
  }else{
   newWorld((Math.random()*2**31)|0);checkpoint={x:40,y:0};tod=.3;farthest=0;shown={};hintCount={leap:0,glide:0};FE=new Set();day=1;firstNight=false;extendTo(3000);
  }
  if(!isFinite(groundY(checkpoint.x))){let d=20;while(d<4000&&!isFinite(groundY(checkpoint.x+d)))d+=20;checkpoint={x:checkpoint.x+d,y:groundY(checkpoint.x+d)}}
- Object.assign(P,{mxD:null,x:checkpoint.x,y:groundY(checkpoint.x),vx:0,vy:0,on:true,glide:false,st:100,hp:3,face:1,inv:0,exh:false,sit:false});
- refreshSkills(false);P.st=SK.maxSt;P.hp=SK.maxHp;bannerQ=[];P.safe={x:P.x,y:P.y};P.lastGY=P.y;resetScarf();trail=[];crit=new Map();hpPrev=P.hp;lastKm=Math.floor(Math.max(0,P.x)/PZ_KM);lastBiome=biome(P.x);snowAmt=lastBiome===3?1:0;heartFx=[];prints=[];
+ const sp=cont&&saved&&saved.pos&&isFinite(groundY(saved.pos.x))?saved.pos.x:checkpoint.x;
+ Object.assign(P,{mxD:null,x:sp,y:groundY(sp),vx:0,vy:0,on:true,glide:false,st:100,hp:3,face:1,inv:0,exh:false,sit:false});
+ refreshSkills(false);P.st=SK.maxSt;P.hp=SK.maxHp;if(cont&&saved&&saved.pos&&saved.pos.hp>0&&sp!==checkpoint.x)P.hp=Math.min(SK.maxHp,saved.pos.hp);bannerQ=[];P.safe={x:P.x,y:P.y};P.lastGY=P.y;resetScarf();trail=[];crit=new Map();hpPrev=P.hp;lastKm=Math.floor(Math.max(0,P.x)/PZ_KM);lastBiome=biome(P.x);snowAmt=lastBiome===3?1:0;heartFx=[];prints=[];
  cam.x=P.x+120;cam.y=P.y-40;state='play';fade=1;fadeTarget=0;journal=false;banner=null;tagline=null;
  for(const k in kb)kb[k]=false;P.buf=0;save();
  if(!cont)beginIntro();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify({seed:SEED,found:marks.filter(m=>m.found).map(m=>m.id),cp:checkpoint,tod,far:farthest,shown,hints:hintCount,fe:[...FE],day,fn:firstNight,pz:[...PZ],cave:caveDone}));saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+setInterval(()=>{if(state==='play'&&!paused)save()},4000);
+addEventListener('pagehide',()=>{if(state==='play')save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')save()});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({seed:SEED,found:marks.filter(m=>m.found).map(m=>m.id),cp:checkpoint,tod,far:farthest,shown,hints:hintCount,fe:[...FE],day,fn:firstNight,pz:[...PZ],cave:caveDone,pos:state==='play'&&P.safe&&isFinite(P.safe.x)?{x:P.safe.x,hp:P.hp}:(saved&&saved.pos)||null}));saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
 
 /* ---------- audio ---------- */
 let AC=null,master,windG,padG,rainG,WN,liftO,liftG,muted=false;
