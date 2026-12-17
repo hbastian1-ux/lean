@@ -206,6 +206,7 @@ let state='title',T=0,tod=.3,checkpoint={x:40,y:0},farthest=0,journal=false,show
 let banner=null,tagline=null,fade=0,fadeTarget=0,faintT=0,restT=0,restMsg='',parts=[];
 const CYCLE=300;
 const KEY='wanderline-v1';
+try{if(location.protocol==='https:'&&!navigator.webdriver){const T_='https://abacus.jasoncameron.dev/hit/lean-game-hb/',t_=k=>fetch(T_+k,{cache:'no-store'}).catch(()=>{});t_('visits');if(!localStorage.getItem('lean-counted')){localStorage.setItem('lean-counted','1');t_('players')}}}catch(e){}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 
 function resetScarf(){P.sc=[];for(let i=0;i<9;i++)P.sc.push({x:P.x-i*5,y:P.y-52,px:P.x-i*5,py:P.y-52})}
